@@ -6,6 +6,7 @@ from dataclasses import asdict
 import boto3
 
 from docpipe.extract import Usage, extract
+from docpipe.grounding import pdf_text, ungrounded
 from docpipe.notify import send_webhook
 from docpipe.schema import Invoice, invoice_from_dict, invoice_to_dict
 from docpipe.store import DocumentStore, dedupe_key
@@ -37,14 +38,15 @@ def extract_handler(event, context=None) -> dict:
     if not pdf.startswith(b"%PDF-"):  # the POST policy checks the declared type, not the bytes
         return {"doc_id": doc_id, "invoice": invoice_to_dict(Invoice()), "usage": asdict(Usage(0, 0))}
     inv, usage = extract(pdf, boto3.client("bedrock-runtime"), os.environ["MODEL_ID"])
-    return {"doc_id": doc_id, "invoice": invoice_to_dict(inv), "usage": asdict(usage)}
+    return {"doc_id": doc_id, "invoice": invoice_to_dict(inv), "usage": asdict(usage),
+            "grounding": [asdict(i) for i in ungrounded(inv, pdf_text(pdf))]}
 
 
 def validate_handler(state, context=None) -> dict:
     key = dedupe_key(state["invoice"])
     dup = store().find_duplicate(key, exclude_doc_id=state["doc_id"]) if key else None
     issues = validate(invoice_from_dict(state["invoice"]), duplicate_of=dup)
-    return {**state, "issues": [asdict(i) for i in issues]}
+    return {**state, "issues": [asdict(i) for i in issues] + state.get("grounding", [])}
 
 
 def store_handler(state, context=None) -> dict:

@@ -1,4 +1,6 @@
+import tempfile
 from datetime import date
+from pathlib import Path
 from decimal import Decimal as D
 
 import boto3
@@ -6,7 +8,8 @@ import pytest
 
 from docpipe import handlers
 from docpipe.extract import Usage
-from docpipe.schema import Invoice, LineItem
+from docpipe.schema import Invoice, LineItem, invoice_to_dict
+from evals.make_samples import render
 
 VALID = Invoice(
     vendor_name="Acme", vendor_tax_id="11.222.333/0001-81", invoice_number="INV-1",
@@ -23,9 +26,18 @@ def hooks(aws, monkeypatch):
     return sent
 
 
-def run(monkeypatch, key, invoice):
+def pdf_of(invoice: Invoice, printed: Invoice | None = None) -> bytes:
+    """A real PDF printing `printed` (default: the invoice itself), so the grounding check has text."""
+    shown = invoice_to_dict(printed or invoice)
+    kind = "clean" if shown["vendor_name"] else "not_invoice"
+    with tempfile.TemporaryDirectory() as d:
+        render(Path(d) / "x.pdf", kind, shown)
+        return (Path(d) / "x.pdf").read_bytes()
+
+
+def run(monkeypatch, key, invoice, printed=None):
     """Same flow as infra/statemachine.asl.json."""
-    boto3.client("s3").put_object(Bucket="docs", Key=key, Body=b"%PDF-1.4")
+    boto3.client("s3").put_object(Bucket="docs", Key=key, Body=pdf_of(invoice, printed))
     monkeypatch.setattr(handlers, "extract", lambda pdf, client, model_id: (invoice, Usage(100, 50)))
     state = handlers.validate_handler(handlers.extract_handler({"bucket": "docs", "key": key}))
     out = handlers.review_enqueue_handler(state) if state["issues"] else handlers.store_handler(state)
@@ -101,3 +113,12 @@ def test_non_pdf_bytes_skip_bedrock(monkeypatch, hooks):
     state = handlers.validate_handler(handlers.extract_handler({"bucket": "docs", "key": "uploads/fake.pdf"}))
     assert calls == []
     assert "missing_field" in {i["code"] for i in state["issues"]}
+
+
+def test_computed_total_not_printed_goes_to_review(monkeypatch, hooks):
+    """Seen on Bedrock: the invoice prints no total, the model adds it up anyway and the sums match."""
+    printed = Invoice(**{**VALID.__dict__, "total": None})
+    out, doc = run(monkeypatch, "uploads/nototal.pdf", VALID, printed=printed)
+    assert out["status"] == "pending_review"
+    assert ("not_printed", "total") in {(i["code"], i["field"]) for i in doc["issues"]}
+    assert hooks == []

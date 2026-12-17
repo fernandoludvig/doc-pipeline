@@ -1,8 +1,8 @@
+# Run scripts/build.sh first: it puts src/docpipe and the runtime dependencies in build/pkg.
 data "archive_file" "code" {
   type        = "zip"
-  source_dir  = "${path.module}/../src"
+  source_dir  = "${path.module}/build/pkg"
   output_path = "${path.module}/build/docpipe.zip"
-  excludes    = ["**/__pycache__/**"]
 }
 
 locals {

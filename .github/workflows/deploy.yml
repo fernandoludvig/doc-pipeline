@@ -21,6 +21,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.GITHUB_DEPLOY_ROLE_ARN }}
           aws-region: us-east-2
+      - run: ./scripts/build.sh
       - uses: hashicorp/setup-terraform@v3
       - run: >
           terraform -chdir=infra init -input=false

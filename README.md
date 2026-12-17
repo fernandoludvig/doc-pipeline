@@ -34,10 +34,19 @@ flowchart LR
 | Currency in BRL / USD / EUR / GBP | |
 | CNPJ check digits (14-digit Brazilian ids) | 11.222.333/0001-82 |
 | Same vendor + invoice number seen before | Invoice uploaded twice |
+| **Every money value is printed in the PDF's own text; the total on a line labelled as a total** | The invoice prints no total and the model adds one up |
 
 The extractor is told to copy what is **printed**, never to fix it, so a wrong total reaches the rules
 instead of being silently "corrected" by the model. Bedrock is called with forced tool use and money as
-strings, then parsed into `Decimal`; anything ambiguous like `1.234,56` becomes missing and is caught.
+strings; the code, not the model, parses `21.839,00` and `1,234.56` into `Decimal`, and refuses anything
+it cannot read unambiguously.
+
+The last rule exists because the first run against Bedrock showed the arithmetic rules are not enough. On
+the 4 invoices that print no total, Claude computed one anyway, against its instructions. The computed
+total was right, so every sum matched and all 4 would have been delivered. The grounding check reads the
+PDF's text layer (`pypdf`) and sends any value that is not printed to review. One case needed more than
+"the number appears somewhere": with zero tax, a computed total equals the printed subtotal, so the total
+must sit on a line labelled as a total.
 
 A reviewer's correction goes through the same rules: it is approved only when it passes. A duplicate
 flag is the one judgment a reviewer can override.
@@ -47,9 +56,17 @@ flag is the one judgment a reviewer can override.
 Measured on 40 synthetic invoices (25 clean Brazilian invoices with `1.234,56` formatting, 5 with a
 wrong printed total, 4 without a total, 3 in USD/EUR, 3 that are not invoices). See [evals/](evals/).
 
-> Pending first run against Bedrock: `uv run python -m evals.run_eval --model-id <id>` writes
-> [evals/results.md](evals/results.md) — false approvals (target 0), routing accuracy, per-field accuracy
-> and cost per document.
+Claude Haiku 4.5 on Bedrock (`us-east-2`), full results in [evals/results.md](evals/results.md):
+
+| | Rules only | Rules + grounding check |
+|---|---|---|
+| **False approvals** (bad invoice delivered) | **4** | **0** |
+| Needless reviews (good invoice sent to a human) | 1 | 1 |
+| Routing accuracy | 88% | 98% |
+| Cost per document | US$0.0047 | US$0.0047 |
+
+The one needless review is the model writing `3.528,98` as `3.528.98`; the parser refuses to guess and a
+person gets it. That is the trade this design makes on purpose.
 
 ## Cost ceiling
 
@@ -70,7 +87,7 @@ A public demo on a personal account needs limits on what a stranger can spend:
 ## Layout
 
 ```
-src/docpipe/   schema, validate, extract (Bedrock), store (DynamoDB), handlers (pipeline Lambdas),
+src/docpipe/   schema, validate, grounding (is it printed?), extract (Bedrock), store (DynamoDB), handlers,
                review_api + upload_api (Function URLs), static/ pages
 evals/         synthetic sample generator, eval runner
 infra/         Terraform: S3, EventBridge, Step Functions, 7 Lambdas with per-function IAM, DynamoDB, Budget
@@ -89,7 +106,7 @@ uv run pytest
 One-time setup (by hand):
 
 1. In the Bedrock console, enable access to Claude Haiku in `us-east-2` and note the inference profile id
-   (`aws bedrock list-inference-profiles`).
+   (`aws bedrock list-inference-profiles`; this project uses `us.anthropic.claude-haiku-4-5-20251001-v1:0`).
 2. Create an S3 bucket for Terraform state.
 3. For CI: an IAM role trusted by GitHub OIDC for this repository; set secrets `GITHUB_DEPLOY_ROLE_ARN`,
    `TF_STATE_BUCKET`, `BUDGET_EMAIL` and variable `BEDROCK_MODEL_ID`.
@@ -97,6 +114,7 @@ One-time setup (by hand):
 Then locally:
 
 ```bash
+./scripts/build.sh                   # Lambda package: src/docpipe + pypdf
 cd infra
 terraform init -backend-config="bucket=<state bucket>" -backend-config="region=us-east-2"
 terraform apply -var="bedrock_model_id=<id>" -var="budget_email=<you>"
@@ -107,8 +125,8 @@ Pushes to `main` deploy through GitHub Actions after the tests pass.
 
 ## Known limits
 
-- One document type (invoices), and text PDFs only. The Converse API passes the PDF's text to the model, so
-  a scanned, image-only invoice comes out empty and lands in review. Supporting scans needs an OCR step or
+- One document type (invoices), and text PDFs only. The Converse API passes the PDF's text to the model, and
+  the grounding check needs a text layer too, so a scanned, image-only invoice lands in review. Supporting scans needs an OCR step or
   sending page images.
 - The review page is protected by a single shared token: fine for a demo, not for a team.
 - The demo webhook receiver only logs; point `webhook_url` at a real endpoint to integrate.

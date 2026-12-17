@@ -3,7 +3,9 @@ name = "docpipe"
 version = "0.1.0"
 description = "Serverless invoice pipeline on AWS: Bedrock extraction, rule validation, human review"
 requires-python = ">=3.12"
-dependencies = []  # runtime: stdlib + boto3 (provided by the Lambda runtime)
+dependencies = [
+    "pypdf>=7.4.1",
+]  # plus boto3, provided by the Lambda runtime. Packaged by scripts/build.sh
 
 [dependency-groups]
 dev = ["pytest>=8", "moto[s3,dynamodb]>=5", "boto3>=1.35", "reportlab>=4"]

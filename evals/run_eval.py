@@ -10,6 +10,7 @@ from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from docpipe.grounding import pdf_text, ungrounded
 from docpipe.schema import MONEY_FIELDS, invoice_to_dict
 from docpipe.validate import validate
 
@@ -86,8 +87,9 @@ def main():
     rows = []
     for truth_path in sorted(Path(args.samples).glob("*.json")):
         truth = json.loads(truth_path.read_text())
-        inv, usage = extract(truth_path.with_suffix(".pdf").read_bytes(), client, args.model_id)
-        route = "review" if validate(inv) else "approved"
+        pdf = truth_path.with_suffix(".pdf").read_bytes()
+        inv, usage = extract(pdf, client, args.model_id)
+        route = "review" if validate(inv) or ungrounded(inv, pdf_text(pdf)) else "approved"
         cost = (usage.input_tokens * PRICE_IN_PER_MTOK + usage.output_tokens * PRICE_OUT_PER_MTOK) / 1e6
         rows.append({"expected_route": truth["expected_route"], "route": route, "cost": cost,
                      "fields": score(truth["invoice"], invoice_to_dict(inv))})
