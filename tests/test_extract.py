@@ -51,6 +51,12 @@ def test_extract_no_tool_use_returns_empty_invoice():
     assert inv.vendor_name is None and inv.total is None and inv.line_items == []
 
 
-def test_extract_bad_number_becomes_none():
+def test_extract_brazilian_format_is_parsed():
+    """Seen on Bedrock: the model copies '21.839,00' as printed instead of the schema's plain decimal."""
     inv, _ = extract(b"%PDF", FakeBedrock(tool({**GOOD, "total": "1.234,56"})), "m")
+    assert inv.total == D("1234.56")
+
+
+def test_extract_garbage_number_becomes_none():
+    inv, _ = extract(b"%PDF", FakeBedrock(tool({**GOOD, "total": "about 30"})), "m")
     assert inv.total is None

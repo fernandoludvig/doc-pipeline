@@ -1,5 +1,6 @@
 """Invoice data model. Money is always Decimal; dicts carry Decimal as str and dates as ISO."""
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -39,15 +40,48 @@ DATE_FIELDS = ("issue_date", "due_date")
 TEXT_FIELDS = ("vendor_name", "vendor_tax_id", "invoice_number", "currency")
 
 
+def _grouped(int_part: str, sep: str) -> str | None:
+    """'1.234.567' -> '1234567' when every group after the first has exactly 3 digits."""
+    groups = int_part.split(sep)
+    if not (1 <= len(groups[0]) <= 3 or len(groups) == 1) or any(len(g) != 3 for g in groups[1:]):
+        return None
+    return "".join(groups)
+
+
 def to_decimal(v) -> Decimal | None:
-    """Plain numbers only ("1234.56"); anything ambiguous like "1.234,56" becomes None."""
+    """Money as printed: '21.839,00' (pt-BR), '1,234.56' (en-US) or plain. Anything else is None.
+
+    Models copy the printed format even when the schema asks for a plain decimal, so the parsing is
+    done here, deterministically. A wrong guess on an ambiguous value ('1.234') fails the sum checks.
+    """
     if v is None or isinstance(v, bool):
         return None
+    s = re.sub(r"[\sR$€£ ]", "", str(v))
+    if not re.fullmatch(r"-?\d[\d.,]*", s):
+        return None
+    sign, s = ("-", s[1:]) if s.startswith("-") else ("", s)
+    if "." in s and "," in s:
+        dec = "." if s.rfind(".") > s.rfind(",") else ","
+        thou = "," if dec == "." else "."
+        int_part, _, frac = s.rpartition(dec)
+        if dec in int_part:
+            return None
+        int_part = _grouped(int_part, thou)
+    elif "," in s or "." in s:
+        sep = "," if "," in s else "."
+        parts = s.split(sep)
+        if len(parts) == 2 and (sep == "." or len(parts[1]) in (1, 2)):
+            int_part, frac = parts  # single separator: decimal ('509,07', '12.50')
+        else:
+            int_part, frac = _grouped(s, sep), ""  # thousands only ('1,234,567')
+    else:
+        int_part, frac = s, ""
+    if int_part is None or (frac and not frac.isdigit()):
+        return None
     try:
-        d = Decimal(str(v).strip())
+        return Decimal(f"{sign}{int_part}.{frac}" if frac else f"{sign}{int_part}")
     except InvalidOperation:
         return None
-    return d if d.is_finite() else None
 
 
 def to_date(v) -> date | None:
