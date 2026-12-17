@@ -4,7 +4,18 @@ import base64
 import json
 from pathlib import Path
 
+import boto3
+from botocore.config import Config
+
 STATIC = Path(__file__).parent / "static"
+
+
+def s3_for_links():
+    """S3 client for presigned URLs on the regional endpoint: outside us-east-1 a new bucket answers the
+    global endpoint with 307, which a browser POST does not survive."""
+    region = boto3.session.Session().region_name
+    return boto3.client("s3", region_name=region, endpoint_url=f"https://s3.{region}.amazonaws.com",
+                        config=Config(s3={"addressing_style": "virtual"}))
 
 
 class BadRequest(Exception):

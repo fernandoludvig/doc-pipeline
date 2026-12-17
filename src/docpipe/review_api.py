@@ -4,29 +4,24 @@ import hmac
 import os
 from dataclasses import asdict
 
-import boto3
-
 from docpipe.handlers import deliver, store
 from docpipe.schema import invoice_from_dict, invoice_to_dict
 from docpipe.store import PENDING
 from docpipe.validate import validate
-from docpipe.web import BadRequest, json_body, page, reply, request
-
+from docpipe.web import BadRequest, json_body, page, reply, request, s3_for_links
 
 def authorized(headers: dict) -> bool:
     got = headers.get("authorization", "")
     return hmac.compare_digest(got.encode(), f"Bearer {os.environ['REVIEW_TOKEN']}".encode())
 
-
 def pending() -> dict:
-    s3 = boto3.client("s3")
+    s3 = s3_for_links()
     docs = store().list_pending()
     return reply(200, [{
         "doc_id": d["doc_id"], "invoice": d["invoice"], "issues": d.get("issues", []),
         "pdf_url": s3.generate_presigned_url("get_object", ExpiresIn=900,
                                              Params={"Bucket": os.environ["BUCKET"], "Key": d["doc_id"]}),
     } for d in docs])
-
 
 def approve(body: dict) -> dict:
     doc_id, raw = body.get("doc_id"), body.get("invoice")
@@ -44,7 +39,6 @@ def approve(body: dict) -> dict:
     if issues:
         return reply(422, {"issues": [asdict(i) for i in issues]})
     return reply(200, {"status": deliver(st, doc_id, invoice_to_dict(inv), os.environ["WEBHOOK_URL"])})
-
 
 def handler(event, context):
     method, path, headers = request(event)

@@ -19,7 +19,7 @@ jobs:
       - run: uv sync && uv run pytest -q
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.GITHUB_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-2
       - run: ./scripts/build.sh
       - uses: hashicorp/setup-terraform@v3

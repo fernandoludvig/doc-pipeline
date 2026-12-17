@@ -9,7 +9,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from docpipe.handlers import store
-from docpipe.web import BadRequest, json_body, page, reply, request
+from docpipe.web import BadRequest, json_body, page, reply, request, s3_for_links
 
 MAX_BYTES = 5 * 1024 * 1024
 PREFIX = "uploads/"
@@ -43,7 +43,7 @@ def new_upload(body: dict) -> dict:
     if not take_quota():
         return reply(429, {"error": "daily demo limit reached, try again tomorrow"})
     key = f"{PREFIX}{uuid.uuid4()}.pdf"
-    post = boto3.client("s3").generate_presigned_post(
+    post = s3_for_links().generate_presigned_post(
         Bucket=os.environ["BUCKET"], Key=key, ExpiresIn=300,
         Fields={"Content-Type": "application/pdf"},
         Conditions=[{"Content-Type": "application/pdf"}, ["content-length-range", 1, MAX_BYTES]],

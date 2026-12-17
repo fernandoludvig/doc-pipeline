@@ -39,7 +39,7 @@ document.getElementById("file").onchange = async (e) => {
   for (let i = 0; i < 40; i++) {
     await new Promise(res => setTimeout(res, 3000));
     const s = await (await fetch("/status?doc_id=" + encodeURIComponent(up.doc_id))).json();
-    if (s.status === "processing") continue;
+    if (s.status === "processing" || s.status === "approved") continue;  // approved = being delivered
     state.className = s.status === "pending_review" ? "review" : "ok";
     state.textContent = s.status === "pending_review"
       ? "Sent to human review: " + s.issues.map(x => x.code + (x.field ? " (" + x.field + ")" : "")).join(", ")

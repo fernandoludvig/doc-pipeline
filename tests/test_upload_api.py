@@ -66,3 +66,9 @@ def test_status_only_for_uploads(store):
 def test_status_while_processing(store):
     store.claim("uploads/p.pdf")
     assert call("GET", "/status", query={"doc_id": "uploads/p.pdf"})[1] == {"status": "processing"}
+
+
+def test_presigned_post_uses_regional_endpoint(aws):
+    """Seen on AWS: a new bucket outside us-east-1 answers the global endpoint with 307."""
+    url = call("POST", "/uploads", {"filename": "x.pdf", "size": 10})[1]["url"]
+    assert url.startswith("https://docs.s3.us-east-1.amazonaws.com")

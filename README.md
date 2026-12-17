@@ -4,6 +4,8 @@ A serverless invoice pipeline on AWS. A PDF lands in S3; Claude on Amazon Bedroc
 deterministic rules check them; the invoice is either delivered to a destination webhook or sent to a
 human review queue.
 
+**Live demo:** [upload a sample invoice](https://c4tbx5obzflr66iis4mdjune640sckjc.lambda-url.us-east-2.on.aws/) (use one from [evals/samples](evals/samples), 50 uploads/day).
+
 **The rule the whole design serves:** the model never writes a value to the destination that did not
 pass validation. When in doubt, a person decides.
 
@@ -108,7 +110,8 @@ One-time setup (by hand):
 1. In the Bedrock console, enable access to Claude Haiku in `us-east-2` and note the inference profile id
    (`aws bedrock list-inference-profiles`; this project uses `us.anthropic.claude-haiku-4-5-20251001-v1:0`).
 2. Create an S3 bucket for Terraform state.
-3. For CI: an IAM role trusted by GitHub OIDC for this repository; set secrets `GITHUB_DEPLOY_ROLE_ARN`,
+3. For CI: an IAM role trusted by GitHub OIDC for this repository's `main` branch only (no long-lived keys
+   in GitHub); set secrets `AWS_DEPLOY_ROLE_ARN`,
    `TF_STATE_BUCKET`, `BUDGET_EMAIL` and variable `BEDROCK_MODEL_ID`.
 
 Then locally:

@@ -85,3 +85,8 @@ def test_bad_json_400(aws):
     event = {"rawPath": "/approve", "requestContext": {"http": {"method": "POST"}},
              "headers": {"authorization": "Bearer secret"}, "body": "{not json"}
     assert review_api.handler(event, None)["statusCode"] == 400
+
+
+def test_pdf_url_uses_regional_endpoint(store, hooks):
+    store.put("uploads/a.pdf", WRONG_TOTAL, [{"code": "total_mismatch"}], "pending_review")
+    assert call("GET", "/pending")[1][0]["pdf_url"].startswith("https://docs.s3.us-east-1.amazonaws.com/")
