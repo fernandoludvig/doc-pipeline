@@ -1,0 +1,9 @@
+.superpowers/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+infra/.terraform/
+infra/*.tfstate*
+infra/.terraform.lock.hcl.bak
+.env
