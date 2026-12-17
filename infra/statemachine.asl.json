@@ -1,0 +1,37 @@
+{
+  "Comment": "Invoice pipeline: extract with Bedrock, validate, deliver or send to human review. Mirrors tests/test_handlers.py::run.",
+  "StartAt": "Extract",
+  "States": {
+    "Extract": {
+      "Type": "Task",
+      "Resource": "${extract}",
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 5, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EnqueueReview"}],
+      "Next": "Validate"
+    },
+    "Validate": {
+      "Type": "Task",
+      "Resource": "${validate}",
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EnqueueReview"}],
+      "Next": "Route"
+    },
+    "Route": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.issues[0]", "IsPresent": true, "Next": "EnqueueReview"}],
+      "Default": "Store"
+    },
+    "Store": {
+      "Type": "Task",
+      "Resource": "${store}",
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2}],
+      "End": true
+    },
+    "EnqueueReview": {
+      "Type": "Task",
+      "Resource": "${enqueue}",
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2}],
+      "End": true
+    }
+  }
+}
