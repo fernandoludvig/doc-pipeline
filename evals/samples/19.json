@@ -1,0 +1,35 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "42.160.733/0001-33",
+    "invoice_number": "37585",
+    "issue_date": "2026-08-24",
+    "due_date": "2026-09-23",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Cloud hosting",
+        "quantity": "5",
+        "unit_price": "2155.98",
+        "amount": "10779.90"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "4",
+        "unit_price": "67.03",
+        "amount": "268.12"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "7",
+        "unit_price": "865.51",
+        "amount": "6058.57"
+      }
+    ],
+    "subtotal": "17106.59",
+    "tax": "0.00",
+    "total": "17106.59"
+  }
+}

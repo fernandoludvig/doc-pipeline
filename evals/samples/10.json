@@ -1,0 +1,29 @@
+{
+  "kind": "no_total",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "06.513.338/0001-23",
+    "invoice_number": "73132",
+    "issue_date": "2026-08-18",
+    "due_date": "2026-09-17",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Support plan",
+        "quantity": "7",
+        "unit_price": "486.00",
+        "amount": "3402.00"
+      },
+      {
+        "description": "Software license",
+        "quantity": "8",
+        "unit_price": "659.85",
+        "amount": "5278.80"
+      }
+    ],
+    "subtotal": "8680.80",
+    "tax": "434.04",
+    "total": null
+  }
+}

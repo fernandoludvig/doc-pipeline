@@ -1,0 +1,23 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "27.849.808/0001-02",
+    "invoice_number": "98310",
+    "issue_date": "2026-06-03",
+    "due_date": "2026-07-03",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Software license",
+        "quantity": "3",
+        "unit_price": "698.28",
+        "amount": "2094.84"
+      }
+    ],
+    "subtotal": "2094.84",
+    "tax": "0.00",
+    "total": "2094.84"
+  }
+}

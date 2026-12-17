@@ -1,0 +1,41 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "47.382.997/0001-55",
+    "invoice_number": "86649",
+    "issue_date": "2026-05-05",
+    "due_date": "2026-06-04",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Software license",
+        "quantity": "7",
+        "unit_price": "504.14",
+        "amount": "3528.98"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "2",
+        "unit_price": "1732.48",
+        "amount": "3464.96"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "6",
+        "unit_price": "1115.38",
+        "amount": "6692.28"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "8",
+        "unit_price": "2269.49",
+        "amount": "18155.92"
+      }
+    ],
+    "subtotal": "31842.14",
+    "tax": "3184.21",
+    "total": "35026.35"
+  }
+}

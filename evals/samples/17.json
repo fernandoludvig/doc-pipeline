@@ -1,0 +1,47 @@
+{
+  "kind": "foreign",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Brightline Labs Inc.",
+    "vendor_tax_id": "US273497327",
+    "invoice_number": "48795",
+    "issue_date": "2026-08-15",
+    "due_date": "2026-09-14",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Consulting hours",
+        "quantity": "12",
+        "unit_price": "1126.15",
+        "amount": "13513.80"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "2",
+        "unit_price": "202.24",
+        "amount": "404.48"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "9",
+        "unit_price": "99.44",
+        "amount": "894.96"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "10",
+        "unit_price": "1453.41",
+        "amount": "14534.10"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "7",
+        "unit_price": "339.09",
+        "amount": "2373.63"
+      }
+    ],
+    "subtotal": "31720.97",
+    "tax": "1586.05",
+    "total": "33307.02"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "sum_error",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "68.044.369/0001-30",
+    "invoice_number": "88012",
+    "issue_date": "2026-11-07",
+    "due_date": "2026-12-07",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Laptop stand",
+        "quantity": "8",
+        "unit_price": "1163.11",
+        "amount": "9304.88"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "11",
+        "unit_price": "565.20",
+        "amount": "6217.20"
+      },
+      {
+        "description": "Software license",
+        "quantity": "12",
+        "unit_price": "449.83",
+        "amount": "5397.96"
+      }
+    ],
+    "subtotal": "20920.04",
+    "tax": "1046.00",
+    "total": "21999.04"
+  }
+}

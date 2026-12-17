@@ -1,0 +1,35 @@
+{
+  "kind": "no_total",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "79.868.727/0001-45",
+    "invoice_number": "38450",
+    "issue_date": "2026-08-19",
+    "due_date": "2026-09-18",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Support plan",
+        "quantity": "4",
+        "unit_price": "2206.65",
+        "amount": "8826.60"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "9",
+        "unit_price": "1275.34",
+        "amount": "11478.06"
+      },
+      {
+        "description": "Software license",
+        "quantity": "5",
+        "unit_price": "1158.09",
+        "amount": "5790.45"
+      }
+    ],
+    "subtotal": "26095.11",
+    "tax": "2609.51",
+    "total": null
+  }
+}

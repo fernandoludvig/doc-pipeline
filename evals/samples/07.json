@@ -1,0 +1,47 @@
+{
+  "kind": "no_total",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "27.824.896/0001-80",
+    "invoice_number": "45313",
+    "issue_date": "2026-04-19",
+    "due_date": "2026-05-19",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Cloud hosting",
+        "quantity": "12",
+        "unit_price": "1813.44",
+        "amount": "21761.28"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "12",
+        "unit_price": "822.14",
+        "amount": "9865.68"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "11",
+        "unit_price": "1708.61",
+        "amount": "18794.71"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "8",
+        "unit_price": "2363.28",
+        "amount": "18906.24"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "2",
+        "unit_price": "654.86",
+        "amount": "1309.72"
+      }
+    ],
+    "subtotal": "70637.63",
+    "tax": "0.00",
+    "total": null
+  }
+}

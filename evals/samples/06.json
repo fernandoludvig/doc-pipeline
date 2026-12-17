@@ -1,0 +1,47 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "89.325.288/0001-88",
+    "invoice_number": "70822",
+    "issue_date": "2026-01-01",
+    "due_date": "2026-01-31",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Consulting hours",
+        "quantity": "6",
+        "unit_price": "1285.85",
+        "amount": "7715.10"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "2",
+        "unit_price": "2440.57",
+        "amount": "4881.14"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "5",
+        "unit_price": "632.70",
+        "amount": "3163.50"
+      },
+      {
+        "description": "Software license",
+        "quantity": "4",
+        "unit_price": "2306.64",
+        "amount": "9226.56"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "2",
+        "unit_price": "1923.65",
+        "amount": "3847.30"
+      }
+    ],
+    "subtotal": "28833.60",
+    "tax": "0.00",
+    "total": "28833.60"
+  }
+}

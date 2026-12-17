@@ -1,0 +1,23 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "36.193.990/0001-79",
+    "invoice_number": "27772",
+    "issue_date": "2026-11-14",
+    "due_date": "2026-12-14",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "7",
+        "unit_price": "1728.26",
+        "amount": "12097.82"
+      }
+    ],
+    "subtotal": "12097.82",
+    "tax": "604.89",
+    "total": "12702.71"
+  }
+}

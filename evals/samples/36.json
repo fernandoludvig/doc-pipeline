@@ -1,0 +1,47 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "63.193.149/0001-54",
+    "invoice_number": "84307",
+    "issue_date": "2026-03-03",
+    "due_date": "2026-04-02",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "1",
+        "unit_price": "915.17",
+        "amount": "915.17"
+      },
+      {
+        "description": "Software license",
+        "quantity": "11",
+        "unit_price": "976.42",
+        "amount": "10740.62"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "9",
+        "unit_price": "1702.49",
+        "amount": "15322.41"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "1",
+        "unit_price": "2232.11",
+        "amount": "2232.11"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "8",
+        "unit_price": "281.66",
+        "amount": "2253.28"
+      }
+    ],
+    "subtotal": "31463.59",
+    "tax": "1573.18",
+    "total": "33036.77"
+  }
+}

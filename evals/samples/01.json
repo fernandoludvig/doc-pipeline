@@ -1,0 +1,47 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "59.407.816/0001-87",
+    "invoice_number": "84320",
+    "issue_date": "2026-02-10",
+    "due_date": "2026-03-12",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "5",
+        "unit_price": "2179.23",
+        "amount": "10896.15"
+      },
+      {
+        "description": "Software license",
+        "quantity": "10",
+        "unit_price": "509.07",
+        "amount": "5090.70"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "1",
+        "unit_price": "1738.46",
+        "amount": "1738.46"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "5",
+        "unit_price": "214.16",
+        "amount": "1070.80"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "2",
+        "unit_price": "1001.47",
+        "amount": "2002.94"
+      }
+    ],
+    "subtotal": "20799.05",
+    "tax": "1039.95",
+    "total": "21839.00"
+  }
+}

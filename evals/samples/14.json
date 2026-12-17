@@ -1,0 +1,41 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "34.624.751/0001-09",
+    "invoice_number": "49434",
+    "issue_date": "2026-01-05",
+    "due_date": "2026-02-04",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Software license",
+        "quantity": "10",
+        "unit_price": "1480.85",
+        "amount": "14808.50"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "2",
+        "unit_price": "1414.37",
+        "amount": "2828.74"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "9",
+        "unit_price": "700.20",
+        "amount": "6301.80"
+      },
+      {
+        "description": "Software license",
+        "quantity": "6",
+        "unit_price": "2314.13",
+        "amount": "13884.78"
+      }
+    ],
+    "subtotal": "37823.82",
+    "tax": "0.00",
+    "total": "37823.82"
+  }
+}

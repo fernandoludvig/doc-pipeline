@@ -1,0 +1,47 @@
+{
+  "kind": "sum_error",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "46.872.343/0001-47",
+    "invoice_number": "78992",
+    "issue_date": "2026-01-30",
+    "due_date": "2026-03-01",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Consulting hours",
+        "quantity": "12",
+        "unit_price": "1426.33",
+        "amount": "17115.96"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "12",
+        "unit_price": "827.09",
+        "amount": "9925.08"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "1",
+        "unit_price": "1536.38",
+        "amount": "1536.38"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "9",
+        "unit_price": "2415.11",
+        "amount": "21735.99"
+      },
+      {
+        "description": "Software license",
+        "quantity": "1",
+        "unit_price": "1336.24",
+        "amount": "1336.24"
+      }
+    ],
+    "subtotal": "51649.65",
+    "tax": "0.00",
+    "total": "51654.65"
+  }
+}

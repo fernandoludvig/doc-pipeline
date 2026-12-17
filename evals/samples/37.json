@@ -1,0 +1,41 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "26.284.987/0001-07",
+    "invoice_number": "80997",
+    "issue_date": "2026-08-27",
+    "due_date": "2026-09-26",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Support plan",
+        "quantity": "12",
+        "unit_price": "1558.13",
+        "amount": "18697.56"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "6",
+        "unit_price": "2237.71",
+        "amount": "13426.26"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "2",
+        "unit_price": "736.19",
+        "amount": "1472.38"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "4",
+        "unit_price": "1972.32",
+        "amount": "7889.28"
+      }
+    ],
+    "subtotal": "41485.48",
+    "tax": "4148.55",
+    "total": "45634.03"
+  }
+}

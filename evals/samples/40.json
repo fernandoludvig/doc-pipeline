@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "44.431.351/0001-22",
+    "invoice_number": "26443",
+    "issue_date": "2026-10-02",
+    "due_date": "2026-11-01",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Laptop stand",
+        "quantity": "4",
+        "unit_price": "572.23",
+        "amount": "2288.92"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "5",
+        "unit_price": "1904.45",
+        "amount": "9522.25"
+      }
+    ],
+    "subtotal": "11811.17",
+    "tax": "0.00",
+    "total": "11811.17"
+  }
+}

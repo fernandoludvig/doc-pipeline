@@ -1,0 +1,47 @@
+{
+  "kind": "sum_error",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "66.978.480/0001-78",
+    "invoice_number": "82959",
+    "issue_date": "2026-02-28",
+    "due_date": "2026-03-30",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "5",
+        "unit_price": "2019.83",
+        "amount": "10099.15"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "2",
+        "unit_price": "774.39",
+        "amount": "1548.78"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "3",
+        "unit_price": "1194.40",
+        "amount": "3583.20"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "12",
+        "unit_price": "2300.99",
+        "amount": "27611.88"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "9",
+        "unit_price": "2002.43",
+        "amount": "18021.87"
+      }
+    ],
+    "subtotal": "60864.88",
+    "tax": "6086.49",
+    "total": "66958.37"
+  }
+}

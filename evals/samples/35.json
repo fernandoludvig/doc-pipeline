@@ -1,0 +1,23 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "74.529.912/0001-91",
+    "invoice_number": "89781",
+    "issue_date": "2026-06-09",
+    "due_date": "2026-07-09",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Support plan",
+        "quantity": "10",
+        "unit_price": "72.31",
+        "amount": "723.10"
+      }
+    ],
+    "subtotal": "723.10",
+    "tax": "72.31",
+    "total": "795.41"
+  }
+}
