@@ -88,7 +88,7 @@ uv run pytest
 
 One-time setup (by hand):
 
-1. In the Bedrock console, enable access to Claude Haiku in `us-east-1` and note the inference profile id
+1. In the Bedrock console, enable access to Claude Haiku in `us-east-2` and note the inference profile id
    (`aws bedrock list-inference-profiles`).
 2. Create an S3 bucket for Terraform state.
 3. For CI: an IAM role trusted by GitHub OIDC for this repository; set secrets `GITHUB_DEPLOY_ROLE_ARN`,
@@ -98,7 +98,7 @@ Then locally:
 
 ```bash
 cd infra
-terraform init -backend-config="bucket=<state bucket>" -backend-config="region=us-east-1"
+terraform init -backend-config="bucket=<state bucket>" -backend-config="region=us-east-2"
 terraform apply -var="bedrock_model_id=<id>" -var="budget_email=<you>"
 terraform output -raw review_token   # paste into the review page
 ```

@@ -6,7 +6,7 @@ terraform {
     random  = { source = "hashicorp/random", version = "~> 3.6" }
   }
   # State bucket is created by hand once; see README ("Deploy").
-  # terraform init -backend-config="bucket=<state bucket>" -backend-config="region=us-east-1"
+  # terraform init -backend-config="bucket=<state bucket>" -backend-config="region=us-east-2"
   backend "s3" {
     key = "doc-pipeline/terraform.tfstate"
   }
