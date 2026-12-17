@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice pipeline demo</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  pre { background: #f6f6f6; padding: 12px; overflow: auto; }
+  .ok { color: #1e8449; } .review { color: #b9770e; }
+</style>
+</head>
+<body>
+<h1>Invoice pipeline demo</h1>
+<p>Upload an invoice PDF (max 5 MB). Claude on Amazon Bedrock reads it, deterministic rules check the math,
+  and the document is either delivered to the destination webhook or sent to human review.
+  Use a sample invoice, not a real one. Files are deleted after 7 days.</p>
+<input type="file" id="file" accept="application/pdf">
+<p id="state" role="status"></p>
+<pre id="result" hidden></pre>
+<script>
+const state = document.getElementById("state"), out = document.getElementById("result");
+document.getElementById("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  out.hidden = true;
+  state.textContent = "Requesting upload…";
+  const r = await fetch("/uploads", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({filename: f.name, size: f.size})});
+  const up = await r.json();
+  if (!r.ok) { state.textContent = up.error; return; }
+  const form = new FormData();
+  for (const [k, v] of Object.entries(up.fields)) form.append(k, v);
+  form.append("file", f);
+  state.textContent = "Uploading…";
+  const s3 = await fetch(up.url, {method: "POST", body: form});
+  if (!s3.ok) { state.textContent = "Upload rejected by storage (is it a PDF under 5 MB?)"; return; }
+  state.textContent = "Processing…";
+  for (let i = 0; i < 40; i++) {
+    await new Promise(res => setTimeout(res, 3000));
+    const s = await (await fetch("/status?doc_id=" + encodeURIComponent(up.doc_id))).json();
+    if (s.status === "processing") continue;
+    state.className = s.status === "pending_review" ? "review" : "ok";
+    state.textContent = s.status === "pending_review"
+      ? "Sent to human review: " + s.issues.map(x => x.code + (x.field ? " (" + x.field + ")" : "")).join(", ")
+      : "Result: " + s.status;
+    out.textContent = JSON.stringify(s.invoice, null, 2);
+    out.hidden = false;
+    return;
+  }
+  state.textContent = "Still processing, try refreshing in a minute.";
+};
+</script>
+</body>
+</html>
