@@ -8,3 +8,4 @@ infra/*.tfstate*
 infra/.terraform.lock.hcl.bak
 .env
 infra/build/
+docs/superpowers/
