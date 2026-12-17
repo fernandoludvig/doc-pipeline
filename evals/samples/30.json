@@ -1,0 +1,23 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "03.669.096/0001-73",
+    "invoice_number": "71545",
+    "issue_date": "2026-09-02",
+    "due_date": "2026-10-02",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "6",
+        "unit_price": "787.79",
+        "amount": "4726.74"
+      }
+    ],
+    "subtotal": "4726.74",
+    "tax": "236.34",
+    "total": "4963.08"
+  }
+}

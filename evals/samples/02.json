@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "25.534.192/0001-47",
+    "invoice_number": "43504",
+    "issue_date": "2026-10-01",
+    "due_date": "2026-10-31",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "3",
+        "unit_price": "1216.78",
+        "amount": "3650.34"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "5",
+        "unit_price": "2430.85",
+        "amount": "12154.25"
+      }
+    ],
+    "subtotal": "15804.59",
+    "tax": "1580.46",
+    "total": "17385.05"
+  }
+}

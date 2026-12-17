@@ -1,0 +1,47 @@
+{
+  "kind": "foreign",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Nordwind Software GmbH",
+    "vendor_tax_id": "DE899925830",
+    "invoice_number": "56333",
+    "issue_date": "2026-10-15",
+    "due_date": "2026-11-14",
+    "currency": "EUR",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "5",
+        "unit_price": "1963.25",
+        "amount": "9816.25"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "10",
+        "unit_price": "1052.00",
+        "amount": "10520.00"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "4",
+        "unit_price": "367.62",
+        "amount": "1470.48"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "2",
+        "unit_price": "1986.23",
+        "amount": "3972.46"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "2",
+        "unit_price": "405.66",
+        "amount": "811.32"
+      }
+    ],
+    "subtotal": "26590.51",
+    "tax": "2659.05",
+    "total": "29249.56"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "sum_error",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "53.315.869/0001-91",
+    "invoice_number": "54964",
+    "issue_date": "2026-03-21",
+    "due_date": "2026-04-20",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Printer paper A4",
+        "quantity": "3",
+        "unit_price": "2101.85",
+        "amount": "6305.55"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "7",
+        "unit_price": "69.97",
+        "amount": "489.79"
+      }
+    ],
+    "subtotal": "6795.34",
+    "tax": "679.53",
+    "total": "7496.87"
+  }
+}

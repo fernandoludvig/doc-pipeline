@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "30.564.139/0001-29",
+    "invoice_number": "19301",
+    "issue_date": "2026-06-11",
+    "due_date": "2026-07-11",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "11",
+        "unit_price": "1313.70",
+        "amount": "14450.70"
+      },
+      {
+        "description": "Printer paper A4",
+        "quantity": "11",
+        "unit_price": "1207.85",
+        "amount": "13286.35"
+      }
+    ],
+    "subtotal": "27737.05",
+    "tax": "1386.85",
+    "total": "29123.90"
+  }
+}

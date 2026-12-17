@@ -1,0 +1,23 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "16.328.708/0001-06",
+    "invoice_number": "70616",
+    "issue_date": "2026-05-08",
+    "due_date": "2026-06-07",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Laptop stand",
+        "quantity": "8",
+        "unit_price": "354.54",
+        "amount": "2836.32"
+      }
+    ],
+    "subtotal": "2836.32",
+    "tax": "283.63",
+    "total": "3119.95"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "45.581.223/0001-28",
+    "invoice_number": "62069",
+    "issue_date": "2026-07-16",
+    "due_date": "2026-08-15",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Software license",
+        "quantity": "12",
+        "unit_price": "565.86",
+        "amount": "6790.32"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "7",
+        "unit_price": "1073.49",
+        "amount": "7514.43"
+      }
+    ],
+    "subtotal": "14304.75",
+    "tax": "1430.48",
+    "total": "15735.23"
+  }
+}

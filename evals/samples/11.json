@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "08.013.267/0001-25",
+    "invoice_number": "35760",
+    "issue_date": "2026-09-04",
+    "due_date": "2026-10-04",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Consulting hours",
+        "quantity": "7",
+        "unit_price": "2370.69",
+        "amount": "16594.83"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "3",
+        "unit_price": "998.45",
+        "amount": "2995.35"
+      }
+    ],
+    "subtotal": "19590.18",
+    "tax": "979.51",
+    "total": "20569.69"
+  }
+}

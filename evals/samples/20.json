@@ -1,0 +1,35 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Café Ilha Comércio",
+    "vendor_tax_id": "86.850.142/0001-63",
+    "invoice_number": "76574",
+    "issue_date": "2026-10-25",
+    "due_date": "2026-11-24",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Business cards",
+        "quantity": "1",
+        "unit_price": "289.17",
+        "amount": "289.17"
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "6",
+        "unit_price": "1914.83",
+        "amount": "11488.98"
+      },
+      {
+        "description": "Software license",
+        "quantity": "7",
+        "unit_price": "1594.14",
+        "amount": "11158.98"
+      }
+    ],
+    "subtotal": "22937.13",
+    "tax": "1146.86",
+    "total": "24083.99"
+  }
+}

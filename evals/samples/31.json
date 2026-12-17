@@ -1,0 +1,16 @@
+{
+  "kind": "not_invoice",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": null,
+    "vendor_tax_id": null,
+    "invoice_number": null,
+    "issue_date": null,
+    "due_date": null,
+    "currency": null,
+    "line_items": [],
+    "subtotal": null,
+    "tax": null,
+    "total": null
+  }
+}

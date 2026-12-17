@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "08.053.100/0001-98",
+    "invoice_number": "15993",
+    "issue_date": "2026-05-07",
+    "due_date": "2026-06-06",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Printer paper A4",
+        "quantity": "1",
+        "unit_price": "1633.79",
+        "amount": "1633.79"
+      },
+      {
+        "description": "Laptop stand",
+        "quantity": "4",
+        "unit_price": "335.88",
+        "amount": "1343.52"
+      }
+    ],
+    "subtotal": "2977.31",
+    "tax": "297.73",
+    "total": "3275.04"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Gráfica Floripa ME",
+    "vendor_tax_id": "50.752.735/0001-40",
+    "invoice_number": "73768",
+    "issue_date": "2026-05-13",
+    "due_date": "2026-06-12",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Support plan",
+        "quantity": "5",
+        "unit_price": "2312.70",
+        "amount": "11563.50"
+      },
+      {
+        "description": "Cloud hosting",
+        "quantity": "9",
+        "unit_price": "31.61",
+        "amount": "284.49"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "2",
+        "unit_price": "637.70",
+        "amount": "1275.40"
+      }
+    ],
+    "subtotal": "13123.39",
+    "tax": "656.17",
+    "total": "13779.56"
+  }
+}

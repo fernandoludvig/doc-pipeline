@@ -1,0 +1,47 @@
+{
+  "kind": "foreign",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Nordwind Software GmbH",
+    "vendor_tax_id": "DE392431670",
+    "invoice_number": "18146",
+    "issue_date": "2026-05-25",
+    "due_date": "2026-06-24",
+    "currency": "EUR",
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "4",
+        "unit_price": "1886.17",
+        "amount": "7544.68"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "4",
+        "unit_price": "1807.23",
+        "amount": "7228.92"
+      },
+      {
+        "description": "Support plan",
+        "quantity": "9",
+        "unit_price": "1285.65",
+        "amount": "11570.85"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "1",
+        "unit_price": "246.95",
+        "amount": "246.95"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "5",
+        "unit_price": "120.57",
+        "amount": "602.85"
+      }
+    ],
+    "subtotal": "27194.25",
+    "tax": "1359.71",
+    "total": "28553.96"
+  }
+}

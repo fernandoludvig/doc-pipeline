@@ -1,0 +1,29 @@
+{
+  "kind": "clean",
+  "expected_route": "approved",
+  "invoice": {
+    "vendor_name": "Papelaria Central Ltda",
+    "vendor_tax_id": "16.272.046/0001-08",
+    "invoice_number": "11735",
+    "issue_date": "2026-06-17",
+    "due_date": "2026-07-17",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "quantity": "8",
+        "unit_price": "861.80",
+        "amount": "6894.40"
+      },
+      {
+        "description": "Business cards",
+        "quantity": "7",
+        "unit_price": "734.43",
+        "amount": "5141.01"
+      }
+    ],
+    "subtotal": "12035.41",
+    "tax": "601.77",
+    "total": "12637.18"
+  }
+}

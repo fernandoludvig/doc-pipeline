@@ -1,0 +1,29 @@
+{
+  "kind": "sum_error",
+  "expected_route": "review",
+  "invoice": {
+    "vendor_name": "TechSul Serviços de TI",
+    "vendor_tax_id": "73.467.065/0001-15",
+    "invoice_number": "74975",
+    "issue_date": "2026-07-27",
+    "due_date": "2026-08-26",
+    "currency": "BRL",
+    "line_items": [
+      {
+        "description": "Printer paper A4",
+        "quantity": "8",
+        "unit_price": "2415.52",
+        "amount": "19324.16"
+      },
+      {
+        "description": "Consulting hours",
+        "quantity": "10",
+        "unit_price": "1405.17",
+        "amount": "14051.70"
+      }
+    ],
+    "subtotal": "33375.86",
+    "tax": "1668.79",
+    "total": "35082.65"
+  }
+}
