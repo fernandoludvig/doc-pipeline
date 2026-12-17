@@ -3,36 +3,492 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invoice review</title>
+<meta name="description" content="Human-in-the-loop invoice review console for validating and approving flagged PDF extractions.">
+<title>Invoice Review · doc-pipeline</title>
 <style>
-  body { font: 14px/1.4 system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: 260px 1fr 380px; height: 100vh; }
-  aside, form { overflow: auto; padding: 12px; border-right: 1px solid #ddd; }
-  aside button { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px; background: #f6f6f6; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
-  aside button[aria-current="true"] { border-color: #333; }
-  iframe { width: 100%; height: 100%; border: 0; }
-  label { display: block; margin: 8px 0 2px; font-weight: 600; }
-  input { width: 100%; box-sizing: border-box; padding: 4px; }
-  .bad input, input.bad { border: 2px solid #c0392b; }
-  .issue { color: #c0392b; font-size: 12px; }
-  table input { width: 70px; }
-  #msg { margin-top: 10px; }
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok-bg: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --ok-text: #065f46;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-text: #92400e;
+    --err-bg: #fef2f2;
+    --err-border: #fca5a5;
+    --err-strong: #dc2626;
+    --err-text: #991b1b;
+    --focus: #2563eb;
+    --topbar-h: 54px;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font: 14px/1.5 var(--font-sans);
+    color: var(--text);
+    background: var(--bg);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    height: var(--topbar-h);
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .topbar-title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .topbar h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .topbar-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr) 464px;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  aside h2,
+  form h2 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  #list {
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  aside button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: 500 13.5px/1.4 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    word-break: break-word;
+  }
+
+  aside button:hover {
+    background: var(--bg);
+    border-color: var(--border-strong);
+  }
+
+  aside button[aria-current="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  aside button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  main {
+    background: #e2e8f0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #e2e8f0;
+  }
+
+  form {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 20px 28px;
+  }
+
+  #issues:not(:empty) {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: var(--err-bg);
+    border: 1px solid var(--err-border);
+    border-radius: 10px;
+  }
+
+  .issue {
+    margin: 0;
+    color: var(--err-text);
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .issue + .issue {
+    margin-top: 6px;
+  }
+
+  .issue::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--err-strong);
+  }
+
+  #fields {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+
+  #fields label:first-child {
+    margin-top: 0;
+  }
+
+  input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: 13.5px/1.4 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  input:hover {
+    border-color: #94a3b8;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--focus);
+  }
+
+  .bad input,
+  input.bad {
+    border: 2px solid var(--err-strong);
+    background: var(--err-bg);
+  }
+
+  input.bad:focus-visible {
+    outline-color: var(--err-strong);
+  }
+
+  form h3 {
+    margin: 22px 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  #lines {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 100%;
+    table-layout: fixed;
+  }
+
+  #lines th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg);
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #lines th:nth-child(1) { width: 42%; }
+  #lines th:nth-child(2) { width: 14%; }
+  #lines th:nth-child(3) { width: 22%; }
+  #lines th:nth-child(4) { width: 22%; }
+
+  #lines th:nth-child(n+2) {
+    text-align: right;
+  }
+
+  #lines td {
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #lines tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  #lines td:first-child {
+    padding-left: 6px;
+  }
+
+  #lines td:last-child {
+    padding-right: 6px;
+  }
+
+  #lines input {
+    padding: 6px 6px;
+    font-size: 13px;
+  }
+
+  #lines td:nth-child(n+2) input {
+    text-align: right;
+  }
+
+  .actions {
+    margin: 20px 0 0;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font: 600 14px/1.4 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 120ms ease, transform 80ms ease;
+  }
+
+  button[type="submit"]:hover {
+    background: var(--accent-hover);
+  }
+
+  button[type="submit"]:active {
+    transform: translateY(1px);
+  }
+
+  button[type="submit"]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  #msg {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  #msg:empty {
+    display: none;
+  }
+
+  #msg[data-kind="ok"] {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  #msg[data-kind="error"] {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    aside button,
+    input,
+    button[type="submit"] {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    body {
+      height: auto;
+      overflow: visible;
+    }
+
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      height: auto;
+      overflow: visible;
+    }
+
+    aside {
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      max-height: 220px;
+    }
+
+    main {
+      height: 56vh;
+      min-height: 360px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    form {
+      border-left: 0;
+      overflow-y: visible;
+      padding: 16px 16px 28px;
+    }
+
+    #fields input {
+      font-size: 16px;
+      padding: 10px 12px;
+    }
+
+    #lines {
+      min-width: 440px;
+    }
+
+    #lines input {
+      font-size: 14px;
+      padding: 8px 6px;
+    }
+
+    .topbar-sub {
+      display: none;
+    }
+  }
 </style>
 </head>
 <body>
-<aside>
-  <h2>Pending</h2>
-  <div id="list">Loading…</div>
-</aside>
-<main><iframe id="pdf" title="Invoice PDF"></iframe></main>
-<form id="form" hidden>
-  <h2>Fields</h2>
-  <div id="issues"></div>
-  <div id="fields"></div>
-  <h3>Line items</h3>
-  <table id="lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody></tbody></table>
-  <p><button type="submit">Approve</button></p>
-  <div id="msg" role="status"></div>
-</form>
+<header class="topbar">
+  <div class="topbar-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+      <path d="m9 15 2 2 4-4"></path>
+    </svg>
+    <h1>Invoice review</h1>
+  </div>
+  <span class="topbar-sub">Human-in-the-loop verification</span>
+</header>
+
+<div class="workspace">
+  <aside aria-label="Pending invoices">
+    <h2>Pending</h2>
+    <div id="list">Loading…</div>
+  </aside>
+
+  <main><iframe id="pdf" title="Invoice PDF"></iframe></main>
+
+  <form id="form" hidden>
+    <h2>Fields</h2>
+    <div id="issues"></div>
+    <div id="fields"></div>
+    <h3>Line items</h3>
+    <div class="table-wrap">
+      <table id="lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p class="actions"><button type="submit">Approve</button></p>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </form>
+</div>
+
 <script>
 const FIELDS = ["vendor_name","vendor_tax_id","invoice_number","issue_date","due_date","currency","subtotal","tax","total"];
 let token = sessionStorage.getItem("reviewToken") || prompt("Review token");
@@ -104,6 +560,18 @@ document.getElementById("form").onsubmit = async (e) => {
   else msg.textContent = "Error: " + (body.error || status);
 };
 load();
+</script>
+<script>
+(() => {
+  const msgEl = document.getElementById("msg");
+  const syncMsg = () => {
+    const t = msgEl.textContent.trim();
+    if (!t) delete msgEl.dataset.kind;
+    else if (t.startsWith("Approved:")) msgEl.dataset.kind = "ok";
+    else msgEl.dataset.kind = "error";
+  };
+  new MutationObserver(syncMsg).observe(msgEl, { childList: true, characterData: true, subtree: true });
+})();
 </script>
 </body>
 </html>

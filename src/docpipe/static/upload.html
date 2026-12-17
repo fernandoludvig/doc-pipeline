@@ -3,21 +3,465 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invoice pipeline demo</title>
+<meta name="description" content="Upload a sample invoice PDF to test automated extraction with Claude on Amazon Bedrock, deterministic validation rules, and human-in-the-loop review.">
+<title>Invoice Pipeline Demo</title>
 <style>
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
-  pre { background: #f6f6f6; padding: 12px; overflow: auto; }
-  .ok { color: #1e8449; } .review { color: #b9770e; }
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok-bg: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --ok-text: #065f46;
+    --ok-icon: #059669;
+    --review-bg: #fffbeb;
+    --review-border: #fcd34d;
+    --review-text: #92400e;
+    --review-icon: #d97706;
+    --err-bg: #fef2f2;
+    --err-border: #fecaca;
+    --err-text: #991b1b;
+    --err-icon: #dc2626;
+    --focus: #2563eb;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.12);
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font: 15px/1.6 var(--font-sans);
+    color: var(--text);
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(37, 99, 235, 0.06), transparent 70%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 48px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  header {
+    margin-bottom: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .brand svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.625rem, 4vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+  }
+
+  .dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 24px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+
+  .dropzone:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .dropzone.is-dragging {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .dropzone:focus-within {
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .dropzone-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    pointer-events: none;
+  }
+
+  .dropzone-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .dropzone-title {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    pointer-events: none;
+  }
+
+  .dropzone-title span {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .dropzone-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .file-chip:empty {
+    display: none;
+  }
+
+  .sample-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  .sample-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 4px 8px;
+    margin: -4px -8px;
+    border-radius: 6px;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .sample-link:hover {
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sample-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .sample-link svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Status banner */
+  #state {
+    margin: 20px 0 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: #1e3a8a;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    word-break: break-word;
+  }
+
+  #state:empty {
+    display: none;
+  }
+
+  #state::before {
+    content: "";
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-border);
+    border-top-color: var(--accent);
+    animation: spin 0.75s linear infinite;
+  }
+
+  #state.ok,
+  #state[data-status="delivered"] {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  #state.ok::before,
+  #state[data-status="delivered"]::before {
+    animation: none;
+    border: none;
+    background: var(--ok-icon);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  #state.review,
+  #state[data-status="review"] {
+    background: var(--review-bg);
+    border-color: var(--review-border);
+    color: var(--review-text);
+  }
+
+  #state.review::before,
+  #state[data-status="review"]::before {
+    animation: none;
+    border: none;
+    background: var(--review-icon);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  #state[data-status="processing"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: #1e3a8a;
+  }
+
+  #state[data-status="processing"]::before {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    border: 2px solid var(--accent-border);
+    border-top-color: var(--accent);
+    animation: spin 0.75s linear infinite;
+  }
+
+  #state[data-status="error"] {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+  }
+
+  #state[data-status="error"]::before {
+    animation: none;
+    border: none;
+    background: var(--err-icon);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z' clip-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Extracted JSON output */
+  #result {
+    margin: 16px 0 0;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    font: 13px/1.6 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    overflow-x: auto;
+    max-height: 420px;
+  }
+
+  footer {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #state::before,
+    #state[data-status="processing"]::before {
+      animation: none;
+    }
+    .dropzone,
+    .sample-link {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 540px) {
+    body {
+      padding: 24px 12px 36px;
+    }
+    .card {
+      padding: 18px;
+      border-radius: 14px;
+    }
+    .dropzone {
+      padding: 28px 16px;
+    }
+    .sample-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
 </style>
 </head>
 <body>
-<h1>Invoice pipeline demo</h1>
-<p>Upload an invoice PDF (max 5 MB). Claude on Amazon Bedrock reads it, deterministic rules check the math,
-  and the document is either delivered to the destination webhook or sent to human review.
-  Use a sample invoice, not a real one. Files are deleted after 7 days.</p>
-<input type="file" id="file" accept="application/pdf">
-<p id="state" role="status"></p>
-<pre id="result" hidden></pre>
+<div class="container">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <path d="m9 15 2 2 4-4"></path>
+      </svg>
+      <span>doc-pipeline</span>
+    </div>
+    <h1>Invoice pipeline demo</h1>
+    <p class="subtitle">Upload an invoice PDF (max 5 MB). Claude on Amazon Bedrock extracts the fields, deterministic rules check the math, and the document is either delivered automatically or sent to human review.</p>
+  </header>
+
+  <main class="card">
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="file" accept="application/pdf" aria-label="Upload an invoice PDF">
+      <div class="dropzone-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <p class="dropzone-title">Drop an invoice PDF here, or <span>browse</span></p>
+      <p class="dropzone-hint">PDF files only · up to 5 MB</p>
+      <span class="file-chip" id="file-chip"></span>
+    </div>
+
+    <div class="sample-bar">
+      <span>Don't have a test PDF handy?</span>
+      <a class="sample-link" href="https://github.com/fernandoludvig/doc-pipeline/tree/main/evals/samples" target="_blank" rel="noopener noreferrer">
+        <span>Download a sample invoice</span>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5zm7.25-.75a.75.75 0 01.75-.75h3.5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0V6.31l-5.47 5.47a.75.75 0 01-1.06-1.06l5.47-5.47H12.25a.75.75 0 01-.75-.75z" clip-rule="evenodd"></path>
+        </svg>
+      </a>
+    </div>
+
+    <p id="state" role="status" aria-live="polite"></p>
+    <pre id="result" hidden></pre>
+  </main>
+
+  <footer>
+    Use a sample invoice, not a real one. Uploaded files are deleted automatically after 7 days.
+  </footer>
+</div>
+
 <script>
 const state = document.getElementById("state"), out = document.getElementById("result");
 document.getElementById("file").onchange = async (e) => {
@@ -50,6 +494,58 @@ document.getElementById("file").onchange = async (e) => {
   }
   state.textContent = "Still processing, try refreshing in a minute.";
 };
+</script>
+<script>
+(() => {
+  const dz = document.getElementById("dropzone");
+  const fileInput = document.getElementById("file");
+  const chip = document.getElementById("file-chip");
+  const stateEl = document.getElementById("state");
+  let dragDepth = 0;
+
+  dz.addEventListener("dragenter", (e) => {
+    e.preventDefault();
+    dragDepth++;
+    dz.classList.add("is-dragging");
+  });
+  dz.addEventListener("dragover", (e) => {
+    e.preventDefault();
+  });
+  dz.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) dz.classList.remove("is-dragging");
+  });
+  dz.addEventListener("drop", (e) => {
+    dragDepth = 0;
+    dz.classList.remove("is-dragging");
+    if (e.target !== fileInput && e.dataTransfer?.files?.length) {
+      e.preventDefault();
+      fileInput.files = e.dataTransfer.files;
+      fileInput.dispatchEvent(new Event("change"));
+    }
+  });
+
+  fileInput.addEventListener("change", () => {
+    const f = fileInput.files && fileInput.files[0];
+    chip.textContent = f ? f.name : "";
+  });
+
+  const syncStatus = () => {
+    const t = stateEl.textContent.trim();
+    if (!t) {
+      delete stateEl.dataset.status;
+    } else if (/^(Requesting upload|Uploading|Processing)/.test(t)) {
+      stateEl.dataset.status = "processing";
+    } else if (t.startsWith("Sent to human review")) {
+      stateEl.dataset.status = "review";
+    } else if (t.startsWith("Result:")) {
+      stateEl.dataset.status = "delivered";
+    } else {
+      stateEl.dataset.status = "error";
+    }
+  };
+  new MutationObserver(syncStatus).observe(stateEl, { childList: true, characterData: true, subtree: true });
+})();
 </script>
 </body>
 </html>
