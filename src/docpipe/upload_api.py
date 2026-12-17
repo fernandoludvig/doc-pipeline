@@ -56,7 +56,7 @@ def status(query: dict) -> dict:
     if not doc_id.startswith(PREFIX) or ".." in doc_id:
         raise BadRequest("unknown document")
     doc = store().get(doc_id)
-    if doc is None:
+    if doc is None or doc["status"] == "processing":
         return reply(200, {"status": "processing"})
     return reply(200, {"status": doc["status"], "invoice": doc["invoice"], "issues": doc.get("issues", [])})
 

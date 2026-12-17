@@ -53,11 +53,17 @@ wrong printed total, 4 without a total, 3 in USD/EUR, 3 that are not invoices). 
 
 ## Cost ceiling
 
-A public demo on a personal account needs a hard stop:
+A public demo on a personal account needs limits on what a stranger can spend:
 
-- AWS Budget of US$10/month with email alerts at 50% and 100%.
-- Upload endpoint hands out at most 50 presigned uploads per day (atomic DynamoDB counter), PDF only, 5 MB max
-  (enforced in the S3 POST policy, not just the page).
+- At most 50 presigned uploads per day (atomic DynamoDB counter), 5 MB max (enforced in the S3 POST policy,
+  not just the page).
+- **One Bedrock call per document, ever.** A presigned POST can be replayed until it expires and EventBridge
+  delivers at least once, so the extractor first claims the document with a conditional write; a second
+  event for the same key ends the execution without touching Bedrock. A Step Functions retry of the same
+  execution is still allowed through.
+- Files that are not really PDFs (checked by their first bytes) go straight to review without a model call.
+- AWS Budget of US$10/month with email alerts at 50% and 100%. This alerts, it does not stop anything: the
+  limits above are what bound the spend.
 - Objects expire after 7 days; logs after 14.
 - Everything else is pay-per-request (Lambda, DynamoDB on-demand, Step Functions standard).
 
@@ -101,6 +107,8 @@ Pushes to `main` deploy through GitHub Actions after the tests pass.
 
 ## Known limits
 
-- One document type (invoices). Scanned, image-only PDFs depend on the model's vision; there is no OCR step.
+- One document type (invoices), and text PDFs only. The Converse API passes the PDF's text to the model, so
+  a scanned, image-only invoice comes out empty and lands in review. Supporting scans needs an OCR step or
+  sending page images.
 - The review page is protected by a single shared token: fine for a demo, not for a team.
 - The demo webhook receiver only logs; point `webhook_url` at a real endpoint to integrate.

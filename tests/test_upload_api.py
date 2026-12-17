@@ -61,3 +61,8 @@ def test_status_not_processed_yet(store):
 
 def test_status_only_for_uploads(store):
     assert call("GET", "/status", query={"doc_id": "other/secret.pdf"})[0] == 400
+
+
+def test_status_while_processing(store):
+    store.claim("uploads/p.pdf")
+    assert call("GET", "/status", query={"doc_id": "uploads/p.pdf"})[1] == {"status": "processing"}

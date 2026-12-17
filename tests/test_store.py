@@ -40,3 +40,16 @@ def test_set_status_with_error(store):
     store.set_status("a.pdf", "delivery_failed", error="timeout")
     doc = store.get("a.pdf")
     assert doc["status"] == "delivery_failed" and doc["error"] == "timeout"
+
+
+def test_claim_first_writer_wins_but_same_execution_can_retry(store):
+    assert store.claim("a.pdf", owner="exec-1") is True
+    assert store.claim("a.pdf", owner="exec-1") is True  # Step Functions retry of the same execution
+    assert store.claim("a.pdf", owner="exec-2") is False
+    assert store.claim("a.pdf") is False
+
+
+def test_claim_after_processing_is_final(store):
+    store.claim("a.pdf", owner="exec-1")
+    store.put("a.pdf", INV, [], "delivered")
+    assert store.claim("a.pdf", owner="exec-1") is False

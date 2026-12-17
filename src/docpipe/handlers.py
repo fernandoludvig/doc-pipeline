@@ -5,7 +5,7 @@ from dataclasses import asdict
 
 import boto3
 
-from docpipe.extract import extract
+from docpipe.extract import Usage, extract
 from docpipe.notify import send_webhook
 from docpipe.schema import Invoice, invoice_from_dict, invoice_to_dict
 from docpipe.store import DocumentStore, dedupe_key
@@ -29,9 +29,15 @@ def deliver(st: DocumentStore, doc_id: str, invoice: dict, webhook_url: str, usa
 
 
 def extract_handler(event, context=None) -> dict:
-    pdf = boto3.client("s3").get_object(Bucket=event["bucket"], Key=event["key"])["Body"].read()
+    doc_id = event["key"]
+    # A presigned POST can be replayed and EventBridge delivers at least once: one Bedrock call per document.
+    if not store().claim(doc_id, owner=event.get("execution")):
+        return {"doc_id": doc_id, "skip": True}
+    pdf = boto3.client("s3").get_object(Bucket=event["bucket"], Key=doc_id)["Body"].read()
+    if not pdf.startswith(b"%PDF-"):  # the POST policy checks the declared type, not the bytes
+        return {"doc_id": doc_id, "invoice": invoice_to_dict(Invoice()), "usage": asdict(Usage(0, 0))}
     inv, usage = extract(pdf, boto3.client("bedrock-runtime"), os.environ["MODEL_ID"])
-    return {"doc_id": event["key"], "invoice": invoice_to_dict(inv), "usage": asdict(usage)}
+    return {"doc_id": doc_id, "invoice": invoice_to_dict(inv), "usage": asdict(usage)}
 
 
 def validate_handler(state, context=None) -> dict:

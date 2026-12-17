@@ -5,10 +5,18 @@
     "Extract": {
       "Type": "Task",
       "Resource": "${extract}",
+      "Parameters": {"bucket.$": "$.bucket", "key.$": "$.key", "execution.$": "$$.Execution.Id"},
       "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 5, "MaxAttempts": 2, "BackoffRate": 2}],
       "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EnqueueReview"}],
-      "Next": "Validate"
+      "Next": "Claimed"
     },
+    "Claimed": {
+      "Type": "Choice",
+      "Comment": "skip = another execution already owns this document (replayed upload or duplicate event)",
+      "Choices": [{"Variable": "$.skip", "IsPresent": true, "Next": "AlreadyHandled"}],
+      "Default": "Validate"
+    },
+    "AlreadyHandled": {"Type": "Succeed"},
     "Validate": {
       "Type": "Task",
       "Resource": "${validate}",
@@ -25,6 +33,7 @@
       "Type": "Task",
       "Resource": "${store}",
       "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EnqueueReview"}],
       "End": true
     },
     "EnqueueReview": {

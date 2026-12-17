@@ -1,8 +1,10 @@
 """DynamoDB access for processed documents. Table layout lives in infra/main.tf."""
 
+import uuid
 from datetime import datetime, timezone
 
 from boto3.dynamodb.conditions import Key
+from botocore.exceptions import ClientError
 
 PENDING = "pending_review"
 
@@ -33,6 +35,23 @@ class DocumentStore:
             names["#dedupe_key"] = "dedupe_key"
         self.table.update_item(Key={"doc_id": doc_id}, UpdateExpression=update,
                                ExpressionAttributeNames=names, ExpressionAttributeValues=values)
+
+    def claim(self, doc_id: str, owner: str | None = None) -> bool:
+        """First writer wins. The same owner (a Step Functions retry) may claim again; anyone else may not."""
+        owner = owner or str(uuid.uuid4())  # no owner = never matches an earlier claim
+        try:
+            self.table.put_item(
+                Item={"doc_id": doc_id, "status": "processing", "claimed_by": owner,
+                      "created_at": datetime.now(timezone.utc).isoformat()},
+                ConditionExpression="attribute_not_exists(doc_id) OR (claimed_by = :me AND #s = :proc)",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues={":me": owner, ":proc": "processing"},
+            )
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+        return True
 
     def get(self, doc_id: str) -> dict | None:
         return self.table.get_item(Key={"doc_id": doc_id}).get("Item")

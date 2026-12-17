@@ -25,6 +25,7 @@ locals {
       handler = "docpipe.handlers.extract_handler", timeout = 90, memory = 512
       statements = [
         { Action = ["s3:GetObject"], Resource = [local.objects] },
+        { Action = ["dynamodb:PutItem"], Resource = [local.table_arn] },
         { Action = ["bedrock:InvokeModel"], Resource = [
           "arn:aws:bedrock:*::foundation-model/anthropic.claude-*",
           "arn:aws:bedrock:*:${data.aws_caller_identity.me.account_id}:inference-profile/*",

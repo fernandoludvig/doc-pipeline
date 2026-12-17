@@ -81,3 +81,23 @@ def test_pipeline_error_goes_to_review(aws):
     doc = handlers.store().get("uploads/x.pdf")
     assert out["status"] == "pending_review"
     assert doc["issues"][0]["code"] == "pipeline_error"
+
+
+def test_replayed_upload_skips_bedrock(monkeypatch, hooks):
+    """A presigned POST can be reused until it expires; each re-POST fires a new event."""
+    run(monkeypatch, "uploads/a.pdf", VALID)
+    calls = []
+    monkeypatch.setattr(handlers, "extract", lambda *a: calls.append(1) or (VALID, Usage(1, 1)))
+    out = handlers.extract_handler({"bucket": "docs", "key": "uploads/a.pdf"})
+    assert out == {"doc_id": "uploads/a.pdf", "skip": True}
+    assert calls == [] and len(hooks) == 1
+    assert handlers.store().get("uploads/a.pdf")["status"] == "delivered"
+
+
+def test_non_pdf_bytes_skip_bedrock(monkeypatch, hooks):
+    boto3.client("s3").put_object(Bucket="docs", Key="uploads/fake.pdf", Body=b"MZ\x90 not a pdf")
+    calls = []
+    monkeypatch.setattr(handlers, "extract", lambda *a: calls.append(1) or (VALID, Usage(1, 1)))
+    state = handlers.validate_handler(handlers.extract_handler({"bucket": "docs", "key": "uploads/fake.pdf"}))
+    assert calls == []
+    assert "missing_field" in {i["code"] for i in state["issues"]}
